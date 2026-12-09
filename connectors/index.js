@@ -9,10 +9,14 @@
  */
 const wordpress = require('./wordpress');
 const shopify = require('./shopify');
+const amazonSeller = require('./amazon-spapi');
+const amazonPpc = require('./amazon-ads');
 
 const CONNECTORS = {
   wordpress,
   shopify,
+  amazon_seller: amazonSeller,
+  amazon_ppc: amazonPpc,
 };
 
 function getConnector(platform) {
