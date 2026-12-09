@@ -88,10 +88,10 @@ function renderAuth(mode) {
 /* ---------------- shell ---------------- */
 const NAV = [
   ['dashboard', 'Dashboard', '▦'],
-  ['connections', 'Connections', '🔌'],
-  ['vault', 'Token Vault', '🔐'],
-  ['workspaces', 'Workspaces', '🗂'],
-  ['settings', 'Settings & Team', '⚙'],
+  ['connections', 'Connections', '⇄'],
+  ['vault', 'Token Vault', '⬢'],
+  ['workspaces', 'Workspaces', '▤'],
+  ['settings', 'Settings & Team', '⚙︎'],
 ];
 
 function currentWorkspace() {
