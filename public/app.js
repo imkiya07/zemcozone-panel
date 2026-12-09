@@ -286,6 +286,16 @@ async function loadConnectionData(entryId) {
           ? `<ul class="small" style="margin:6px 0 0;padding-left:18px">${items.map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.title || '(no title)')}</a> <span class="mut">· ${esc(p.status)} · ${esc((p.modified || '').slice(0, 10))}</span></li>`).join('')}</ul>`
           : '<div class="small mut">None found.</div>'}</div>`;
       host.innerHTML = list('Recent posts', d.posts || []) + list('Recent pages', d.pages || []);
+    } else if (d.orders) {
+      host.innerHTML = `<div class="mt"><b class="small">Orders — last 7 days${d.marketplaceId ? ` · ${esc(d.marketplaceId)}` : ''}</b>${
+        d.orders.length
+          ? `<ul class="small" style="margin:6px 0 0;padding-left:18px">${d.orders.map((o) => `<li><b>${esc(o.id)}</b> <span class="mut">· ${esc(o.status)} · ${esc(o.total || 'no total')} · ${o.items} item(s) · ${esc((o.purchaseDate || '').slice(0, 10))}</span></li>`).join('')}</ul>`
+          : '<div class="small mut">No orders in the last 7 days.</div>'}</div>`;
+    } else if (d.campaigns) {
+      host.innerHTML = `<div class="mt"><b class="small">Sponsored Products campaigns${d.profileId ? ` · Profile ${esc(String(d.profileId))}` : ''}</b>${
+        d.campaigns.length
+          ? `<ul class="small" style="margin:6px 0 0;padding-left:18px">${d.campaigns.map((c) => `<li><b>${esc(c.name || '(unnamed)')}</b> <span class="mut">· ${esc(c.state)}${c.budget !== null && c.budget !== undefined ? ` · budget ${esc(String(c.budget))}${c.budgetType ? ` (${esc(c.budgetType)})` : ''}` : ''}</span></li>`).join('')}</ul>`
+          : `<div class="small mut">${esc(d.note || 'No campaigns found.')}</div>`}</div>`;
     } else {
       host.innerHTML = `<pre class="json">${esc(JSON.stringify(d, null, 2))}</pre>`;
     }
@@ -305,6 +315,21 @@ const CONNECT_FIELDS = {
   shopify: [
     ['storeDomain', 'Store domain (your-store.myshopify.com)', 'text'],
     ['accessToken', 'Admin API access token (shpat_…)', 'password'],
+  ],
+  amazon_seller: [
+    ['clientId', 'LWA Client ID', 'text'],
+    ['clientSecret', 'LWA Client Secret', 'password'],
+    ['refreshToken', 'Refresh Token', 'password'],
+    ['awsAccessKeyId', 'AWS Access Key ID', 'text'],
+    ['awsSecretAccessKey', 'AWS Secret Access Key', 'password'],
+    ['sellerId', 'Seller ID', 'text'],
+    ['marketplaceId', 'Marketplace ID (US: ATVPDKIKX0DER)', 'text'],
+  ],
+  amazon_ppc: [
+    ['clientId', 'LWA Client ID', 'text'],
+    ['clientSecret', 'LWA Client Secret', 'password'],
+    ['refreshToken', 'Refresh Token', 'password'],
+    ['profileId', 'Profile ID (optional — blank = first profile)', 'text', 'optional'],
   ],
 };
 
@@ -333,8 +358,14 @@ function openConnectForm(platformKey) {
     let credentials;
     if (guided) {
       credentials = {};
-      for (const [k] of fields) credentials[k] = document.getElementById('cf-' + k).value.trim();
-      if (Object.values(credentials).some((v) => !v)) { toast('Fill in every field', true); return; }
+      let missingRequired = false;
+      for (const [k, , , opt] of fields) {
+        const v = document.getElementById('cf-' + k).value.trim();
+        if (!v && opt === 'optional') continue; // optional fields are omitted when blank
+        if (!v) missingRequired = true;
+        credentials[k] = v;
+      }
+      if (missingRequired) { toast('Fill in every required field', true); return; }
     } else {
       try { credentials = JSON.parse(document.getElementById('cf-json').value); }
       catch { toast('Credentials must be valid JSON', true); return; }
