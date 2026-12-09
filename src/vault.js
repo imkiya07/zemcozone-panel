@@ -56,6 +56,12 @@ function hintFor(platform, creds) {
   if (!creds || typeof creds !== 'object') return '';
   if (platform === 'wordpress') return String(creds.baseUrl || '');
   if (platform === 'shopify') return String(creds.storeDomain || '');
+  if (platform === 'amazon_seller') {
+    return `Seller ${creds.sellerId || ''}${creds.marketplaceId ? ` · ${creds.marketplaceId}` : ''}`.trim();
+  }
+  if (platform === 'amazon_ppc') {
+    return creds.profileId ? `Profile ${creds.profileId}` : 'Ads profile (auto-select)';
+  }
   return String(creds.accountId || creds.label || creds.username || '');
 }
 

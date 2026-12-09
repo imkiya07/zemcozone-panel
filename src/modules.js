@@ -57,20 +57,20 @@ const MODULES = [
     name: 'Amazon Seller',
     group: 'Amazon',
     api: 'Selling Partner API (SP-API)',
-    availability: 'approval',
-    connector: false,
+    availability: 'available',
+    connector: true,
     requirement:
-      'Needs Amazon SP-API developer registration. A private app covers your own account; serving clients needs a public app listed in the Amazon Appstore. One app supports at most 10 authorizations, and buyer PII data needs a separate restricted-role security review.',
+      'SP-API access granted. Connect with the app\u2019s LWA Client ID / Secret, a self-authorized Refresh Token, the IAM user\u2019s AWS keys (requests are SigV4-signed), Seller ID and Marketplace ID. A private app covers your own account; serving clients needs a public app listed in the Amazon Appstore.',
   },
   {
     key: 'amazon_ppc',
     name: 'Amazon PPC',
     group: 'Amazon',
     api: 'Amazon Ads API',
-    availability: 'approval',
-    connector: false,
+    availability: 'available',
+    connector: true,
     requirement:
-      'Needs an Amazon Ads API application and approval. There is no separate API usage fee, but access is granted per application after review.',
+      'Ads API access granted. Connect with the Ads app\u2019s LWA Client ID / Secret and Refresh Token. Profile ID is optional — leave it blank and the first advertising profile is used.',
   },
   {
     key: 'tiktok_ads',
